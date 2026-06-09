@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة المعدل التقني المبسطة</title>
+    <style>
+        /* تنسيق مريح وبسيط جداً بدون بهرجة زائدة */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        .container {
+            max-width: 550px;
+            background: white;
+            margin: 30px auto;
+            padding: 30px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h1 { font-size: 24px; color: #2c3e50; margin-bottom: 5px; }
+        h2 { font-size: 20px; color: #34495e; margin-bottom: 20px; }
+        p { color: #7f8c8d; font-size: 14px; }
+        hr { border: 0; border-top: 1px solid #eee; margin: 20px 0; }
+        
+        /* أزرار الواجهة الرئيسية والتحكم */
+        .btn {
+            display: block;
+            width: 90%;
+            margin: 12px auto;
+            padding: 14px;
+            font-size: 15px;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+        .btn-prog { background-color: #2980b9; }
+        .btn-prog:hover { background-color: #2471a3; }
+        .btn-mech { background-color: #e67e22; }
+        .btn-mech:hover { background-color: #d35400; }
+        .btn-office { background-color: #27ae60; }
+        .btn-office:hover { background-color: #219653; }
+        
+        .btn-info { background-color: #7f8c8d; width: auto; display: inline-block; padding: 8px 16px; font-size: 13px; }
+        .btn-back { background-color: #e74c3c; margin-top: 25px; }
+        
+        /* تنسيق أزرار التحكم بالجدول */
+        .table-actions {
+            margin-top: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-add { background-color: #16a085; width: auto; padding: 8px 15px; font-size: 13px; margin: 0; }
+        .btn-remove { background-color: #c0392b; width: auto; padding: 8px 15px; font-size: 13px; margin: 0; }
+        .btn-pdf { background-color: #8e44ad; font-size: 14px; margin-top: 15px; width: auto; display: inline-block; padding: 10px 20px; }
+        
+        .btn-calc { background-color: #2c3e50; font-size: 16px; margin-top: 20px; }
+
+        /* إخفاء واظهار الصفحات */
+        .page { display: none; }
+        .active { display: block; }
+
+        /* كرت المدخلات والمخرجات */
+        .gpa-card {
+            background-color: #fcfcfc;
+            border: 1px solid #eaeded;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+            text-align: right;
+            font-size: 14px;
+        }
+        .input-group {
+            margin-bottom: 10px;
+        }
+        .input-group label { display: inline-block; width: 160px; }
+
+        /* صندوق النتائج */
+        .result-box {
+            display: none;
+            background-color: #ebf5fb;
+            border-right: 4px solid #2980b9;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+            text-align: right;
+            line-height: 1.6;
+        }
+
+        /* الجدول */
+        table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #e5e7e9;
+            padding: 10px;
+            text-align: center;
+            font-size: 14px;
+        }
+        th { background-color: #fcfcfc; color: #34495e; font-weight: 600; }
+        
+        select, input[type="number"] {
+            width: 90%;
+            padding: 6px;
+            border: 1px solid #d5dbdb;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        /* النافذة المنبثقة للبيانات الشخصية */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.4);
+            z-index: 100;
+        }
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 25px;
+            width: 80%;
+            max-width: 380px;
+            border-radius: 10px;
+            text-align: right;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .close-btn {
+            background-color: #bdc3c7; color: white; border: none;
+            padding: 5px 12px; cursor: pointer; float: left; border-radius: 4px;
+        }
+
+        /* تنسيق خاص بصفحة الشهادة المخفية */
+        #certificatePage {
+            display: none;
+            background: white;
+            padding: 30px;
+            border: 8px double #2980b9;
+            max-width: 650px;
+            margin: 20px auto;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        /* كود مخصص للطباعة فقط لإظهار الشهادة وإخفاء باقي التطبيق */
+        @media print {
+            body { background: white; color: black; padding: 0; margin: 0; }
+            .container, .modal { display: none !important; }
+            #certificatePage { display: block !important; border: 8px double #2980b9 !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div id="mainPage" class="page active">
+        <h1>حاسبة المعدل الفصلي والتراكمي</h1>
+        <p>الخطة التدريبية المعتمدة للكلية التقنية</p>
+        <hr>
+        <button class="btn btn-prog" onclick="openSection('prog')">قسم تقنية البرمجيات وتطوير الويب</button>
+        <button class="btn btn-mech" onclick="openSection('mech')">قسم التقنية الميكانيكية</button>
+        <button class="btn btn-office" onclick="openSection('office')">قسم التقنية الإدارية (مكتبية)</button>
+        <br><br>
+        <button class="btn btn-info" onclick="openModal()">معلومات المطور والتطبيق</button>
+    </div>
+
+    <div id="calcPage" class="page">
+        <h2 id="sectionTitle">اسم القسم التدريبي</h2>
+        
+        <div class="gpa-card">
+            <h4 style="margin-top:0; color:#2c3e50;">البيانات السابقة لمعدلك الكلي:</h4>
+            <div class="input-group">
+                <label for="oldGpa">المعدل التراكمي السابق:</label>
+                <input type="number" id="oldGpa" value="0" step="0.01" min="0" max="5" style="width:80px;">
+            </div>
+            <div class="input-group">
+                <label for="oldHours">الساعات المكتسبة السابقة:</label>
+                <input type="number" id="oldHours" value="0" style="width:80px;">
+            </div>
+        </div>
+
+        <h3 style="text-align: right; font-size: 16px; color: #2c3e50;">مواد الفصل التدريبي الحالي:</h3>
+        <p style="text-align: right; color: #e67e22; font-size: 12px; margin-top: -10px;">* المواد التي تترك درجتها فارغة لن تدخل في حساب المعدل.</p>
+        
+        <table id="subjectsTable">
+            <thead>
+                <tr>
+                    <th>اختر المادة التدريبية</th>
+                    <th style="width: 70px;">الساعات</th>
+                    <th style="width: 90px;">الدرجة (100)</th>
+                </tr>
+            </thead>
+            <tbody id="subjectsBody">
+            </tbody>
+        </table>
+
+        <div class="table-actions">
+            <button class="btn btn-add" onclick="addNewRow()">➕ إضافة مادة أخرى</button>
+            <button class="btn btn-remove" onclick="removeLastRow()">❌ حذف المادة الأخيرة</button>
+        </div>
+        
+        <button class="btn btn-calc" onclick="calculateAll()">احسب النتيجة والمعدل</button>
+
+        <div id="resultBox" class="result-box">
+            <strong>📊 نتائج الحساب الحالية:</strong><br>
+            • <span id="currentHoursText">الساعات المسجلة المكتملة هذا الفصل: 0</span><br>
+            • <span id="currentGpaText">المعدل الفصلي الحالي: 0.00</span><br>
+            • <span id="cumulativeGpaText">المعدل التراكمي الجديد: 0.00</span><br>
+            • <span id="estimationText" style="font-weight: bold; color: #2980b9;">التقدير العام: -</span>
+            <hr style="margin: 10px 0;">
+            <div id="motivationText" style="font-weight: 500; color: #27ae60;"></div>
+            <br>
+            <button class="btn btn-pdf" onclick="downloadPDF()">📄 تصدير شهادة المعدل والتقدير PDF</button>
+        </div>
+
+        <br>
+        <button class="btn btn-back" onclick="goToMain()">رجوع للرئيسية</button>
+    </div>
+
+</div>
+
+<div id="certificatePage">
+    <h1 style="color: #2980b9; font-size: 28px; margin-bottom: 5px;">الكلية التقنية بالليث</h1>
+    <h3 style="color: #7f8c8d; margin-top: 0; font-weight: normal;">بطاقة تقدير المعدل الأكاديمي</h3>
+    <hr style="border: 0; border-top: 2px solid #2980b9; margin: 20px 0;">
+
+    <div style="text-align: right; margin-bottom: 25px; font-size: 16px; background: #f8f9fa; padding: 15px; border-radius: 6px; line-height: 1.8;">
+        <p style="margin: 5px 0;"><strong>اسم المتدرب:</strong> صالح عمر الخيري</p>
+        <p style="margin: 5px 0;"><strong>القسم التدريبي:</strong> <span id="certSection">-</span></p>
+        <p style="margin: 5px 0;"><strong>تاريخ الإصدار:</strong> <span id="certDate">-</span></p>
+    </div>
+
+    <table style="width: 100%; border-collapse: collapse; margin: 20px 0; text-align: right; direction: rtl;">
+        <thead>
+            <tr style="background-color: #2980b9; color: white;">
+                <th style="padding: 12px; border: 1px solid #ddd; text-align: center;">البيان الأكاديمي</th>
+                <th style="padding: 12px; border: 1px solid #ddd; text-align: center;">النتيجة المسجلة</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="padding: 12px; border: 1px solid #ddd;">الساعات المكتملة في الترم الحالي</td>
+                <td id="certHours" style="padding: 12px; border: 1px solid #ddd; text-align: center; font-weight: bold;">0 ساعة</td>
+            </tr>
+            <tr>
+                <td style="padding: 12px; border: 1px solid #ddd;">المعدل الفصلي الحالي</td>
+                <td id="certCurrentGpa" style="padding: 12px; border: 1px solid #ddd; text-align: center; font-weight: bold; color: #2980b9;">0.00</td>
+            </tr>
+            <tr>
+                <td style="padding: 12px; border: 1px solid #ddd;">المعدل التراكمي الجديد</td>
+                <td id="certCumulativeGpa" style="padding: 12px; border: 1px solid #ddd; text-align: center; font-weight: bold; color: #27ae60;">0.00</td>
+            </tr>
+            <tr style="background-color: #fcfcfc;">
+                <td style="padding: 12px; border: 1px solid #ddd;"><strong>التقدير العام الكلي</strong></td>
+                <td id="certEstimation" style="padding: 12px; border: 1px solid #ddd; text-align: center; font-weight: bold; color: #d35400;">-</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <br><br>
+    <p style="font-size: 12px; color: #95a5a6; font-style: italic;">تم إنشاء هذه الشهادة آلياً عبر نظام الحاسبة التقنية المطور بواسطة المتدرب.</p>
+</div>
+
+<div id="infoModal" class="modal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal()">إغلاق</button>
+        <h3>معلومات المطور</h3>
+        <hr>
+        <p><strong>اسم الطالب:</strong> صالح عمر الخيري</p>
+        <p><strong>التخصص:</strong> الكليه التقنيه بالليث</p>
+        <p><strong>عن التطبيق:</strong> حاسبة معدل مبسطة للفصول التدريبية والأقسام المتنوعة وفق معايير الكلية التقنية.</p>
+    </div>
+</div>
+
+<script>
+    // الخطة والمواد
+    const sectionData = {
+        prog: {
+            title: "قسم تقنية البرمجيات وتطوير الويب",
+            subjects: [
+                { name: "الخوارزميات والمنطق", hours: 3 },
+                { name: "أساسيات برمجة الحاسب", hours: 4 },
+                { name: "مبادئ برمجة صفحات الانترنت", hours: 3 },
+                { name: "مبادئ قواعد البيانات", hours: 3 },
+                { name: "برمجة الحاسب", hours: 4 },
+                { name: "برمجة الانترنت", hours: 3 },
+                { name: "برمجة قواعد البيانات", hours: 3 },
+                { name: "هندسة البرمجيات", hours: 2 },
+                { name: "تقنيات الانترنت المتقدمة", hours: 3 },
+                { name: "برمجة الأجهزة الذكية", hours: 4 }
+            ]
+        },
+        mech: {
+            title: "قسم التقنية الميكانيكية",
+            subjects: [
+                { name: "رسم هندسي وميكانيكي", hours: 3 },
+                { name: "تكنولوجيا التصنيع", hours: 4 },
+                { name: "هيدروليك ونيوماتيك", hours: 3 },
+                { name: "ديناميكا حرارية", hours: 3 },
+                { name: "صيانة ميكانيكية", hours: 4 },
+                { name: "سلامة صناعية", hours: 2 }
+            ]
+        },
+        office: {
+            title: "قسم التقنية الإدارية (مكتبية)",
+            subjects: [
+                { name: "إدارة مكتبية معاصرة", hours: 3 },
+                { name: "اتصالات إدارية", hours: 3 },
+                { name: "سلوك تنظيمي", hours: 2 },
+                { name: "إدخال بيانات ومعالجة نصوص", hours: 4 },
+                { name: "إدارة الوقت والاجتماعات", hours: 3 }
+            ]
+        }
+    };
+
+    let currentActiveSection = [];
+    
+    // متغيرات عالمية لحفظ قيم الحساب واستخدامها في الشهادة بأمان
+    let finalCurrentHours = 0;
+    let finalCurrentGpa = "0.00";
+    let finalCumulativeGpa = "0.00";
+    let finalEstimation = "-";
+
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+    }
+
+    function openSection(sectionKey) {
+        const data = sectionData[sectionKey];
+        document.getElementById('sectionTitle').innerText = data.title;
+        currentActiveSection = data.subjects;
+        
+        const tbody = document.getElementById('subjectsBody');
+        tbody.innerHTML = "";
+        
+        data.subjects.forEach(sub => {
+            createRow(sub.name, sub.hours);
+        });
+
+        document.getElementById('oldGpa').value = "0";
+        document.getElementById('oldHours').value = "0";
+        
+        document.getElementById('resultBox').style.display = "none";
+
+        showPage('calcPage');
+    }
+
+    function createRow(selectedName, hours) {
+        const tbody = document.getElementById('subjectsBody');
+        const tr = document.createElement('tr');
+        
+        let optionsHTML = `<option value="${hours}">${selectedName}</option>`;
+        currentActiveSection.forEach(s => {
+            if(s.name !== selectedName) {
+                optionsHTML += `<option value="${s.hours}">${s.name}</option>`;
+            }
+        });
+
+        tr.innerHTML = `
+            <td><select onchange="updateRowHours(this)">${optionsHTML}</select></td>
+            <td class="row-hours">${hours}</td>
+            <td><input type="number" class="row-degree" placeholder="درجة" min="0" max="100"></td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function addNewRow() {
+        if(currentActiveSection.length > 0) {
+            createRow(currentActiveSection[0].name, currentActiveSection[0].hours);
+        }
+    }
+
+    function removeLastRow() {
+        const tbody = document.getElementById('subjectsBody');
+        const rows = tbody.querySelectorAll('tr');
+        if(rows.length > 1) { 
+            tbody.removeChild(rows[rows.length - 1]);
+        } else {
+            alert("يجب أن يحتوي الجدول على مادة واحدة على الأقل.");
+        }
+    }
+
+    function updateRowHours(selectElement) {
+        const tr = selectElement.parentElement.parentElement;
+        tr.querySelector('.row-hours').innerText = selectElement.value;
+    }
+
+    function goToMain() {
+        showPage('mainPage');
+    }
+
+    function degreeToPoints(degree) {
+        if (degree >= 95) return 5.0;
+        if (degree >= 90) return 4.75;
+        if (degree >= 85) return 4.5;
+        if (degree >= 80) return 4.0;
+        if (degree >= 75) return 3.5;
+        if (degree >= 70) return 3.0;
+        if (degree >= 65) return 2.5;
+        if (degree >= 60) return 2.0;
+        return 1.0; 
+    }
+
+    function calculateAll() {
+        let totalCurrentPoints = 0;
+        let totalCurrentHours = 0;
+        let countedSubjects = 0;
+
+        const rows = document.querySelectorAll('#subjectsBody tr');
+        rows.forEach(row => {
+            const hours = parseInt(row.querySelector('.row-hours').innerText) || 0;
+            const degreeInput = row.querySelector('.row-degree').value;
+            
+            if(degreeInput === "") {
+                return; 
+            }
+
+            const degree = parseFloat(degreeInput) || 0;
+            const points = degreeToPoints(degree);
+
+            totalCurrentPoints += (points * hours);
+            totalCurrentHours += hours;
+            countedSubjects++;
+        });
+
+        if(countedSubjects === 0 && (parseFloat(document.getElementById('oldHours').value) || 0) === 0) {
+            alert("يرجى إدخال درجة مادة واحدة على الأقل أو بيانات الساعات السابقة لتتم عملية الحساب.");
+            return;
+        }
+
+        let currentGpa = totalCurrentHours > 0 ? (totalCurrentPoints / totalCurrentHours) : 0;
+        
+        let oldGpa = parseFloat(document.getElementById('oldGpa').value) || 0;
+        let oldHours = parseInt(document.getElementById('oldHours').value) || 0;
+
+        let totalPointsAll = (oldGpa * oldHours) + totalCurrentPoints;
+        let totalHoursAll = oldHours + totalCurrentHours;
+        let cumulativeGpa = totalHoursAll > 0 ? (totalPointsAll / totalHoursAll) : 0;
+
+        let est = "-";
+        let msg = "";
+
+        if (cumulativeGpa >= 4.75) {
+            est = "ممتاز مرتفع";
+            msg = "ما شاء الله! قمة التفوق والنجاح، استمر بطلاً للكلية! 🌟🚀";
+        } else if (cumulativeGpa >= 4.50) {
+            est = "ممتاز";
+            msg = "رائع جداً، طموحك يعانق السماء ودرجاتك متميزة ومبهرة! ✨";
+        } else if (cumulativeGpa >= 4.00) {
+            est = "جيد جداً مرتفع";
+            msg = "مستوى ممتع وقريب جداً من الصدارة العالية، شد حيلك أكثر! 💪";
+        } else if (cumulativeGpa >= 3.50) {
+            est = "جيد جداً";
+            msg = "عمل رائع ومجهود تشكر عليه، عندك القدرة لتقديم الأفضل دائماً! 🔥";
+        } else if (cumulativeGpa >= 3.00) {
+            est = "جيد مرتفع";
+            msg = "نتيجة طيبة ومقبولة، وبتنظيم الوقت أكثر بتوصل للممتاز بإذن الله! 👍";
+        } else if (cumulativeGpa >= 2.50) {
+            est = "جيد";
+            msg = "مستوى جيد، لكننا نعرف أن طموحك أعلى، ركز أكثر بالترم القادم! 📚";
+        } else {
+            est = "مقبول / ضعيف";
+            msg = "لا تيأس، شد حيلك ونظم جدول مذاكرتك وعوضها بالقادم إن شاء الله! 🎯";
+        }
+
+        // حفظ النتائج في المتغيرات الآمنة للشهادة
+        finalCurrentHours = totalCurrentHours;
+        finalCurrentGpa = currentGpa.toFixed(2);
+        finalCumulativeGpa = cumulativeGpa.toFixed(2);
+        finalEstimation = est;
+
+        const resultBox = document.getElementById('resultBox');
+        resultBox.style.display = "block";
+
+        document.getElementById('currentHoursText').innerText = "الساعات المسجلة المكتملة هذا الفصل: " + totalCurrentHours;
+        document.getElementById('currentGpaText').innerText = "المعدل الفصلي الحالي: " + finalCurrentGpa;
+        document.getElementById('cumulativeGpaText').innerText = "المعدل التراكمي الجديد: " + finalCumulativeGpa;
+        document.getElementById('estimationText').innerText = "التقدير العام: " + finalEstimation;
+        document.getElementById('motivationText').innerText = msg;
+    }
+
+    function openModal() { document.getElementById('infoModal').style.display = 'block'; }
+    function closeModal() { document.getElementById('infoModal').style.display = 'none'; }
+    
+    // دالة التصدير المضمونة والآمنة عن طريق شاشة الطباعة وحفظ الملف كـ PDF
+    function downloadPDF() {
+        // ملء بيانات واجهة الشهادة بالقيم الصحيحة والمباشرة
+        document.getElementById('certSection').innerText = document.getElementById('sectionTitle').innerText;
+        document.getElementById('certDate').innerText = new Date().toLocaleDateString('ar-SA');
+        document.getElementById('certHours').innerText = finalCurrentHours + " ساعة";
+        document.getElementById('certCurrentGpa').innerText = finalCurrentGpa;
+        document.getElementById('certCumulativeGpa').innerText = finalCumulativeGpa;
+        document.getElementById('certEstimation').innerText = finalEstimation;
+
+        // استدعاء أمر الطباعة / الحفظ كـ PDF للمتصفح
+        window.print();
+    }
+</script>
+
+</body>
+</html>
